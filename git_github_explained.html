@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מה זה Git ו-GitHub?</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .section {
+            margin-bottom: 50px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+
+        .section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .section h2 {
+            font-size: 2.5em;
+            color: #667eea;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .section h2::before {
+            content: '';
+            width: 10px;
+            height: 40px;
+            background: #667eea;
+            border-radius: 5px;
+        }
+
+        .intro-box {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border-right: 5px solid #667eea;
+        }
+
+        .intro-box p {
+            font-size: 1.3em;
+            line-height: 1.8;
+            color: #333;
+        }
+
+        .concept-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .concept-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.3);
+            border-color: #667eea;
+        }
+
+        .concept-card.active {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf5 100%);
+        }
+
+        .concept-card h3 {
+            color: #667eea;
+            font-size: 1.8em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .concept-card h3::before {
+            content: '▶';
+            font-size: 0.7em;
+            transition: transform 0.3s ease;
+        }
+
+        .concept-card.active h3::before {
+            transform: rotate(90deg);
+        }
+
+        .concept-card p {
+            font-size: 1.1em;
+            line-height: 1.8;
+            color: #555;
+            margin-bottom: 15px;
+        }
+
+        .example-box {
+            background: #f8f9fa;
+            border-right: 4px solid #667eea;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 15px;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+        }
+
+        .example-box code {
+            color: #e83e8c;
+            font-size: 1em;
+        }
+
+        .command {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .command:hover {
+            background: #3d3d3d;
+            transform: scale(1.02);
+        }
+
+        .command::before {
+            content: '$ ';
+            color: #50fa7b;
+        }
+
+        .command.copied {
+            background: #50fa7b;
+            color: #2d2d2d;
+        }
+
+        .command.copied::after {
+            content: ' ✓ הועתק!';
+            color: #2d2d2d;
+        }
+
+        .visual-diagram {
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px 0;
+            text-align: center;
+        }
+
+        .workflow-step {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            margin: 10px;
+            font-weight: bold;
+            position: relative;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .arrow {
+            display: inline-block;
+            font-size: 2em;
+            color: #667eea;
+            margin: 0 10px;
+        }
+
+        .interactive-demo {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin: 30px 0;
+            text-align: center;
+        }
+
+        .demo-button {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            border-radius: 10px;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .demo-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+
+        .demo-result {
+            background: rgba(255,255,255,0.2);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            min-height: 100px;
+            display: none;
+        }
+
+        .demo-result.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 30px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .comparison-table th {
+            background: #667eea;
+            color: white;
+            padding: 20px;
+            font-size: 1.3em;
+            text-align: right;
+        }
+
+        .comparison-table td {
+            padding: 20px;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 1.1em;
+        }
+
+        .comparison-table tr:hover {
+            background: #f5f7fa;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .tip-box {
+            background: #d1ecf1;
+            border-right: 4px solid #0c5460;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .tip-box strong {
+            color: #0c5460;
+            font-size: 1.2em;
+        }
+
+        footer {
+            background: #2d2d2d;
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .scroll-indicator {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: rgba(255,255,255,0.3);
+            z-index: 1000;
+        }
+
+        .scroll-progress {
+            height: 100%;
+            background: white;
+            width: 0%;
+            transition: width 0.1s ease;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2em;
+            }
+
+            .section h2 {
+                font-size: 1.8em;
+            }
+
+            .content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="scroll-indicator">
+        <div class="scroll-progress" id="scrollProgress"></div>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>🚀 Git ו-GitHub</h1>
+            <p>מדריך אינטראקטיבי מקיף להבנת מערכת ניהול הגרסאות הפופולרית בעולם</p>
+        </header>
+
+        <div class="content">
+            <!-- מה זה Git -->
+            <section class="section" id="git-section">
+                <h2>מה זה Git?</h2>
+                
+                <div class="intro-box">
+                    <p>
+                        <strong>Git</strong> הוא מערכת בקרת גרסאות מבוזרת (Distributed Version Control System) 
+                        שפותחה על ידי לינוס טורוולדס בשנת 2005. Git מאפשר למפתחים לעקוב אחר שינויים בקוד, 
+                        לעבוד יחד על פרויקטים, ולנהל היסטוריה מלאה של כל השינויים שנעשו בקבצים.
+                    </p>
+                </div>
+
+                <div class="concept-card" onclick="toggleCard(this)">
+                    <h3>למה צריך Git?</h3>
+                    <p>
+                        דמיינו שאתם עובדים על פרויקט גדול עם קבצים רבים. בלי Git, כל שינוי יכול להרוס עבודה קודמת, 
+                        ואין דרך קלה לחזור אחורה או לראות מה השתנה. Git פותר את כל הבעיות האלה!
+                    </p>
+                    <div class="example-box" style="display: none;">
+                        <strong>דוגמה:</strong> אם שיניתם קוד והכל נשבר, עם Git תוכלו לחזור לגרסה הקודמת תוך שניות.
+                    </div>
+                </div>
+
+                <div class="concept-card" onclick="toggleCard(this)">
+                    <h3>מושגים בסיסיים ב-Git</h3>
+                    <p><strong>Repository (מאגר):</strong> תיקייה שמכילה את כל הקבצים וההיסטוריה של הפרויקט.</p>
+                    <p><strong>Commit (התחייבות):</strong> נקודת זמן בה שומרים את השינויים עם הודעה שמסבירה מה השתנה.</p>
+                    <p><strong>Branch (ענף):</strong> עותק נפרד של הקוד שמאפשר לעבוד על תכונות חדשות בלי להשפיע על הקוד הראשי.</p>
+                    <p><strong>Merge (מיזוג):</strong> שילוב שינויים מענף אחד לענף אחר.</p>
+                </div>
+
+                <div class="visual-diagram">
+                    <h3 style="color: #667eea; margin-bottom: 20px;">תהליך עבודה בסיסי ב-Git</h3>
+                    <div class="workflow-step">עבודה על קבצים</div>
+                    <span class="arrow">→</span>
+                    <div class="workflow-step">git add</div>
+                    <span class="arrow">→</span>
+                    <div class="workflow-step">git commit</div>
+                    <span class="arrow">→</span>
+                    <div class="workflow-step">git push</div>
+                </div>
+
+                <div class="concept-card" onclick="toggleCard(this)">
+                    <h3>פקודות Git בסיסיות</h3>
+                    <div class="command" onclick="copyCommand(this)">
+                        git init
+                    </div>
+                    <p style="margin-top: 10px;">יוצר מאגר Git חדש בתיקייה הנוכחית</p>
+
+                    <div class="command" onclick="copyCommand(this)">
+                        git add .
+                    </div>
+                    <p style="margin-top: 10px;">מוסיף את כל הקבצים לשינויים הממתינים</p>
+
+                    <div class="command" onclick="copyCommand(this)">
+                        git commit -m "הודעה"
+                    </div>
+                    <p style="margin-top: 10px;">שומר את השינויים עם הודעה מסבירה</p>
+
+                    <div class="command" onclick="copyCommand(this)">
+                        git status
+                    </div>
+                    <p style="margin-top: 10px;">מציג את מצב הקבצים במאגר</p>
+
+                    <div class="command" onclick="copyCommand(this)">
+                        git log
+                    </div>
+                    <p style="margin-top: 10px;">מציג את ההיסטוריה של כל ה-commits</p>
+                </div>
+
+                <div class="interactive-demo">
+                    <h3 style="margin-bottom: 20px;">🎮 נסו בעצמכם!</h3>
+                    <button class="demo-button" onclick="runGitDemo('init')">git init</button>
+                    <button class="demo-button" onclick="runGitDemo('add')">git add</button>
+                    <button class="demo-button" onclick="runGitDemo('commit')">git commit</button>
+                    <button class="demo-button" onclick="runGitDemo('status')">git status</button>
+                    <div class="demo-result" id="gitDemoResult"></div>
+                </div>
+            </section>
+
+            <!-- מה זה GitHub -->
+            <section class="section" id="github-section">
+                <h2>מה זה GitHub?</h2>
+                
+                <div class="intro-box">
+                    <p>
+                        <strong>GitHub</strong> הוא שירות אירוח (hosting) מבוסס ענן למאגרי Git. 
+                        זה כמו "Google Drive" למפתחים - מקום לשמור את הקוד שלכם בענן, 
+                        לשתף אותו עם אחרים, ולשתף פעולה על פרויקטים.
+                    </p>
+                </div>
+
+                <div class="concept-card" onclick="toggleCard(this)">
+                    <h3>Git vs GitHub - מה ההבדל?</h3>
+                    <table class="comparison-table">
+                        <tr>
+                            <th>Git</th>
+                            <th>GitHub</th>
+                        </tr>
+                        <tr>
+                            <td>תוכנה שמותקנת על המחשב שלך</td>
+                            <td>שירות אינטרנט (אתר)</td>
+                        </tr>
+                        <tr>
+                            <td>עובד מקומית על המחשב</td>
+                            <td>מאחסן את הקוד בענן</td>
+                        </tr>
+                        <tr>
+                            <td>ניהול גרסאות</td>
+                            <td>ניהול גרסאות + שיתוף פעולה + תכונות נוספות</td>
+                        </tr>
+                        <tr>
+                            <td>חינמי ופתוח</td>
+                            <td>חינמי לפרויקטים ציבוריים, בתשלום לפרטיים</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="concept-card" onclick="toggleCard(this)">
+                    <h3>תכונות עיקריות של GitHub</h3>
+                    <p><strong>📁 Repository (מאגר):</strong> כל פרויקט נשמר במאגר משלו עם כל ההיסטוריה.</p>
+                    <p><strong>🔀 Pull Request:</strong> דרך לבקש לשלב שינויים לפרויקט - מאפשרים ביקורת קוד ושיתוף פעולה.</p>
+                    <p><strong>🐛 Issues:</strong> מערכת מעקב אחר באגים ותכונות חדשות - כמו רשימת משימות משותפת.</p>
+                    <p><strong>👥 Collaboration:</strong> מספר מפתחים יכולים לעבוד על אותו פרויקט בו-זמנית.</p>
+                    <p><strong>📊 Insights:</strong> סטטיסטיקות על הפרויקט - מי תרם, כמה commits, ועוד.</p>
+                </div>
+
+                <div class="concept-card" onclick="toggleCard(this)">
+                    <h3>תהליך עבודה עם GitHub</h3>
+                    <div class="example-box">
+                        <p><strong>1. יצירת Repository:</strong> יוצרים מאגר חדש ב-GitHub</p>
+                        <p><strong>2. Clone:</strong> מורידים את המאגר למחשב המקומי</p>
+                        <p><strong>3. עבודה מקומית:</strong> עושים שינויים בקוד</p>
+                        <p><strong>4. Commit & Push:</strong> שומרים ושולחים את השינויים ל-GitHub</p>
+                        <p><strong>5. Pull Request:</strong> אם עובדים עם אחרים, יוצרים Pull Request למיזוג השינויים</p>
+                    </div>
+                </div>
+
+                <div class="tip-box">
+                    <strong>💡 טיפ:</strong> GitHub הוא לא רק למפתחים! אנשים משתמשים בו גם לניהול מסמכים, 
+                    ספרים, עיצובים, ואפילו לפרויקטים אישיים. זה כלי מצוין לכל דבר שדורש מעקב אחר שינויים.
+                </div>
+
+                <div class="interactive-demo">
+                    <h3 style="margin-bottom: 20px;">🎮 סימולציית GitHub</h3>
+                    <button class="demo-button" onclick="runGithubDemo('create')">יצירת Repository</button>
+                    <button class="demo-button" onclick="runGithubDemo('clone')">Clone Repository</button>
+                    <button class="demo-button" onclick="runGithubDemo('push')">Push שינויים</button>
+                    <button class="demo-button" onclick="runGithubDemo('pr')">יצירת Pull Request</button>
+                    <div class="demo-result" id="githubDemoResult"></div>
+                </div>
+            </section>
+
+            <!-- למה זה חשוב -->
+            <section class="section" id="why-section">
+                <h2>למה זה חשוב?</h2>
+                
+                <div class="concept-card" onclick="toggleCard(this)">
+                    <h3>יתרונות עיקריים</h3>
+                    <p><strong>✅ גיבוי אוטומטי:</strong> כל שינוי נשמר, תמיד אפשר לחזור אחורה</p>
+                    <p><strong>✅ עבודה משותפת:</strong> מספר אנשים יכולים לעבוד על אותו פרויקט בלי להפריע זה לזה</p>
+                    <p><strong>✅ היסטוריה מלאה:</strong> רואים מי שינה מה ומתי</p>
+                    <p><strong>✅ ניסויים בטוחים:</strong> אפשר ליצור ענפים לניסויים בלי לפגוע בקוד הראשי</p>
+                    <p><strong>✅ תעשייה סטנדרטית:</strong> כל חברת טכנולוגיה משתמשת ב-Git</p>
+                </div>
+
+                <div class="concept-card" onclick="toggleCard(this)">
+                    <h3>מי משתמש ב-Git ו-GitHub?</h3>
+                    <p>כמעט כל חברת טכנולוגיה בעולם! Google, Microsoft, Facebook, Amazon, 
+                    ומיליוני מפתחים ברחבי העולם משתמשים ב-Git ו-GitHub לניהול הקוד שלהם.</p>
+                    <p style="margin-top: 15px;">
+                        <span class="highlight">GitHub הוא גם פלטפורמה מצוינת לבניית תיק עבודות (portfolio)</span> - 
+                        מפתחים רבים מציגים את הפרויקטים שלהם ב-GitHub כדי להראות את הכישורים שלהם למעסיקים.
+                    </p>
+                </div>
+            </section>
+
+            <!-- התחלה מהירה -->
+            <section class="section" id="quickstart-section">
+                <h2>איך להתחיל?</h2>
+                
+                <div class="concept-card">
+                    <h3>שלבים ראשונים</h3>
+                    <div class="example-box">
+                        <p><strong>שלב 1:</strong> הורידו את Git מ-<a href="https://git-scm.com/downloads" target="_blank">git-scm.com</a></p>
+                        <p><strong>שלב 2:</strong> הירשמו ל-GitHub ב-<a href="https://github.com" target="_blank">github.com</a></p>
+                        <p><strong>שלב 3:</strong> צרו Repository חדש ב-GitHub</p>
+                        <p><strong>שלב 4:</strong> Clone את המאגר למחשב שלכם</p>
+                        <p><strong>שלב 5:</strong> התחילו לעבוד!</p>
+                    </div>
+                </div>
+
+                <div class="tip-box">
+                    <strong>🎓 משאבי למידה:</strong> יש המון מדריכים חינמיים באינטרנט! 
+                    חפשו "Git tutorial" או "GitHub tutorial" ותמצאו מדריכים מעולים בעברית ובאנגלית.
+                </div>
+            </section>
+        </div>
+
+        <footer>
+            <p style="font-size: 1.2em; margin-bottom: 10px;">🎉 עכשיו אתם יודעים מה זה Git ו-GitHub!</p>
+            <p>התחילו להשתמש בהם והצטרפו לקהילת המפתחים הגדולה בעולם</p>
+        </footer>
+    </div>
+
+    <script>
+        // Scroll progress indicator
+        window.addEventListener('scroll', () => {
+            const scrollTop = window.pageYOffset;
+            const docHeight = document.body.offsetHeight - window.innerHeight;
+            const scrollPercent = (scrollTop / docHeight) * 100;
+            document.getElementById('scrollProgress').style.width = scrollPercent + '%';
+        });
+
+        // Intersection Observer for fade-in animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.section').forEach(section => {
+            observer.observe(section);
+        });
+
+        // Toggle card expansion
+        function toggleCard(card) {
+            card.classList.toggle('active');
+            const exampleBox = card.querySelector('.example-box');
+            if (exampleBox) {
+                exampleBox.style.display = exampleBox.style.display === 'none' ? 'block' : 'none';
+            }
+        }
+
+        // Copy command to clipboard
+        function copyCommand(element) {
+            const text = element.textContent.trim();
+            navigator.clipboard.writeText(text).then(() => {
+                element.classList.add('copied');
+                setTimeout(() => {
+                    element.classList.remove('copied');
+                }, 2000);
+            });
+        }
+
+        // Git demo simulation
+        function runGitDemo(command) {
+            const resultDiv = document.getElementById('gitDemoResult');
+            resultDiv.classList.add('show');
+            
+            const demos = {
+                init: {
+                    title: 'git init',
+                    output: '✓ מאגר Git חדש נוצר בהצלחה!\n📁 התיקייה הנוכחית הפכה למאגר Git'
+                },
+                add: {
+                    title: 'git add .',
+                    output: '✓ כל הקבצים נוספו לשלב ההכנה (staging area)\n📝 קבצים מוכנים ל-commit'
+                },
+                commit: {
+                    title: 'git commit -m "שינויים ראשונים"',
+                    output: '✓ Commit נוצר בהצלחה!\n📌 Hash: a1b2c3d\n💾 השינויים נשמרו בהיסטוריה'
+                },
+                status: {
+                    title: 'git status',
+                    output: 'On branch main\nYour branch is up to date\n✓ הכל נקי, אין שינויים ממתינים'
+                }
+            };
+
+            const demo = demos[command];
+            if (demo) {
+                resultDiv.innerHTML = `
+                    <h4 style="margin-bottom: 15px;">${demo.title}</h4>
+                    <pre style="background: rgba(0,0,0,0.3); padding: 15px; border-radius: 8px; text-align: right; white-space: pre-wrap;">${demo.output}</pre>
+                `;
+            }
+        }
+
+        // GitHub demo simulation
+        function runGithubDemo(action) {
+            const resultDiv = document.getElementById('githubDemoResult');
+            resultDiv.classList.add('show');
+            
+            const demos = {
+                create: {
+                    title: 'יצירת Repository חדש',
+                    output: '✓ Repository נוצר בהצלחה ב-GitHub!\n🔗 https://github.com/username/my-project\n📁 המאגר מוכן לשימוש'
+                },
+                clone: {
+                    title: 'git clone',
+                    output: '✓ המאגר הועתק למחשב המקומי\n📥 Cloning into my-project...\n✓ הושלם בהצלחה'
+                },
+                push: {
+                    title: 'git push',
+                    output: '✓ השינויים נשלחו ל-GitHub!\n📤 Pushing to origin/main...\n✓ 3 commits נדחפו בהצלחה'
+                },
+                pr: {
+                    title: 'יצירת Pull Request',
+                    output: '✓ Pull Request נוצר!\n🔀 PR #42: תכונה חדשה\n👥 ממתין לאישור ולמיזוג'
+                }
+            };
+
+            const demo = demos[action];
+            if (demo) {
+                resultDiv.innerHTML = `
+                    <h4 style="margin-bottom: 15px;">${demo.title}</h4>
+                    <pre style="background: rgba(0,0,0,0.3); padding: 15px; border-radius: 8px; text-align: right; white-space: pre-wrap;">${demo.output}</pre>
+                `;
+            }
+        }
+
+        // Initialize - show first section immediately
+        document.getElementById('git-section').classList.add('visible');
+    </script>
+</body>
+</html>

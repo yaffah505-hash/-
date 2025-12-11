@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ויזואליזציה אינטראקטיבית של למידה מכונה</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f5f5f5;
+            border-bottom: 2px solid #ddd;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            background: #f5f5f5;
+            border: none;
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #666;
+            transition: all 0.3s;
+            min-width: 150px;
+        }
+
+        .tab:hover {
+            background: #e0e0e0;
+        }
+
+        .tab.active {
+            background: white;
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .visualization-panel {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .visualization-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .canvas-container {
+            background: #fafafa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        canvas {
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: crosshair;
+            background: white;
+            max-width: 100%;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+            align-items: center;
+        }
+
+        button {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: bold;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button.secondary {
+            background: #6c757d;
+        }
+
+        button.success {
+            background: #28a745;
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border-right: 4px solid #667eea;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .info-box h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .slider {
+            flex: 1;
+            height: 8px;
+            border-radius: 5px;
+            background: #ddd;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+        }
+
+        .slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            border: none;
+        }
+
+        .legend {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .stat-label {
+            opacity: 0.9;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎯 ויזואליזציה אינטראקטיבית של למידה מכונה</h1>
+            <p class="subtitle">גלה וחקור סוגים שונים של אלגוריתמי למידה מכונה</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab(0)">סיווג (KNN)</button>
+            <button class="tab" onclick="switchTab(1)">רגרסיה לינארית</button>
+            <button class="tab" onclick="switchTab(2)">אשכולות (K-Means)</button>
+            <button class="tab" onclick="switchTab(3)">רשת נוירונים</button>
+            <button class="tab" onclick="switchTab(4)">עץ החלטות</button>
+        </div>
+
+        <div class="content">
+            <!-- Tab 0: KNN Classification -->
+            <div class="visualization-panel active" id="panel-0">
+                <div class="info-box">
+                    <h3>סיווג K-Nearest Neighbors (KNN)</h3>
+                    <p>אלגוריתם סיווג שסיווג נקודה חדשה לפי k השכנים הקרובים ביותר. לחץ על הקנבס כדי להוסיף נקודות אימון, ואז לחץ על "סווג נקודות חדשות" כדי לנסות.</p>
+                </div>
+                <div class="controls">
+                    <button onclick="addTrainingPoint(0, 'class1')">הוסף נקודת אימון - מחלקה 1</button>
+                    <button onclick="addTrainingPoint(0, 'class2')">הוסף נקודת אימון - מחלקה 2</button>
+                    <button onclick="addTrainingPoint(0, 'class3')">הוסף נקודת אימון - מחלקה 3</button>
+                    <button onclick="classifyKNN()" class="success">סווג נקודות חדשות</button>
+                    <button onclick="clearCanvas(0)" class="secondary">נקה</button>
+                    <div class="slider-container">
+                        <label>K:</label>
+                        <input type="range" id="k-value" min="1" max="15" value="3" class="slider" oninput="updateKValue()">
+                        <span id="k-display">3</span>
+                    </div>
+                </div>
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #ff6b6b;"></div>
+                        <span>מחלקה 1</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #4ecdc4;"></div>
+                        <span>מחלקה 2</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #ffe66d;"></div>
+                        <span>מחלקה 3</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #95a5a6; border: 2px solid #333;"></div>
+                        <span>נקודות לבדיקה</span>
+                    </div>
+                </div>
+                <div class="canvas-container">
+                    <canvas id="canvas-0" width="800" height="500"></canvas>
+                </div>
+            </div>
+
+            <!-- Tab 1: Linear Regression -->
+            <div class="visualization-panel" id="panel-1">
+                <div class="info-box">
+                    <h3>רגרסיה לינארית</h3>
+                    <p>מציאת קו ישר המתאים ביותר לנתונים. לחץ על הקנבס כדי להוסיף נקודות נתונים, והאלגוריתם יחישוב את קו הרגרסיה האופטימלי.</p>
+                </div>
+                <div class="controls">
+                    <button onclick="addDataPoint(1)">הוסף נקודת נתונים</button>
+                    <button onclick="fitLinearRegression()" class="success">חשב רגרסיה</button>
+                    <button onclick="clearCanvas(1)" class="secondary">נקה</button>
+                    <button onclick="generateRandomData(1)">צור נתונים אקראיים</button>
+                </div>
+                <div class="stats" id="regression-stats"></div>
+                <div class="canvas-container">
+                    <canvas id="canvas-1" width="800" height="500"></canvas>
+                </div>
+            </div>
+
+            <!-- Tab 2: K-Means Clustering -->
+            <div class="visualization-panel" id="panel-2">
+                <div class="info-box">
+                    <h3>אשכולות K-Means</h3>
+                    <p>חלוקת נקודות לאשכולות על בסיס קרבה למרכזי האשכולות. לחץ "צור נקודות אקראיות" ואז "הפעל K-Means" כדי לראות את האלגוריתם בפעולה.</p>
+                </div>
+                <div class="controls">
+                    <button onclick="addDataPoint(2)">הוסף נקודה</button>
+                    <button onclick="generateRandomData(2)">צור נקודות אקראיות</button>
+                    <button onclick="runKMeans()" class="success">הפעל K-Means</button>
+                    <button onclick="clearCanvas(2)" class="secondary">נקה</button>
+                    <div class="slider-container">
+                        <label>מספר אשכולות:</label>
+                        <input type="range" id="k-clusters" min="2" max="6" value="3" class="slider" oninput="updateKClusters()">
+                        <span id="k-clusters-display">3</span>
+                    </div>
+                </div>
+                <div class="canvas-container">
+                    <canvas id="canvas-2" width="800" height="500"></canvas>
+                </div>
+            </div>
+
+            <!-- Tab 3: Neural Network -->
+            <div class="visualization-panel" id="panel-3">
+                <div class="info-box">
+                    <h3>רשת נוירונים - XOR Problem</h3>
+                    <p>רשת נוירונים פשוטה ללמידת בעיית XOR. לחץ "התחל אימון" כדי לראות את הרשת לומדת.</p>
+                </div>
+                <div class="controls">
+                    <button onclick="trainNeuralNetwork()" class="success">התחל אימון</button>
+                    <button onclick="resetNeuralNetwork()" class="secondary">איפוס</button>
+                    <div class="slider-container">
+                        <label>קצב למידה:</label>
+                        <input type="range" id="learning-rate" min="0.01" max="1" step="0.01" value="0.5" class="slider" oninput="updateLearningRate()">
+                        <span id="lr-display">0.5</span>
+                    </div>
+                </div>
+                <div class="stats" id="nn-stats"></div>
+                <div class="canvas-container">
+                    <canvas id="canvas-3" width="800" height="500"></canvas>
+                </div>
+            </div>
+
+            <!-- Tab 4: Decision Tree -->
+            <div class="visualization-panel" id="panel-4">
+                <div class="info-box">
+                    <h3>עץ החלטות</h3>
+                    <p>סיווג נתונים באמצעות עץ החלטות. לחץ על הקנבס כדי להוסיף נקודות, ואז לחץ "בנה עץ" כדי לראות את העץ נבנה.</p>
+                </div>
+                <div class="controls">
+                    <button onclick="addTrainingPoint(4, 'class1')">הוסף נקודה - מחלקה 1</button>
+                    <button onclick="addTrainingPoint(4, 'class2')">הוסף נקודה - מחלקה 2</button>
+                    <button onclick="buildDecisionTree()" class="success">בנה עץ</button>
+                    <button onclick="clearCanvas(4)" class="secondary">נקה</button>
+                </div>
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #ff6b6b;"></div>
+                        <span>מחלקה 1</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #4ecdc4;"></div>
+                        <span>מחלקה 2</span>
+                    </div>
+                </div>
+                <div class="canvas-container">
+                    <canvas id="canvas-4" width="800" height="500"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global state
+        const canvases = [];
+        const ctxs = [];
+        const states = [];
+
+        // Initialize canvases
+        for (let i = 0; i < 5; i++) {
+            const canvas = document.getElementById(`canvas-${i}`);
+            canvases.push(canvas);
+            ctxs.push(canvas.getContext('2d'));
+            states.push({
+                trainingPoints: [],
+                testPoints: [],
+                dataPoints: [],
+                clusters: [],
+                centroids: [],
+                regressionLine: null,
+                decisionTree: null,
+                neuralNetwork: null,
+                isTraining: false
+            });
+        }
+
+        // Tab switching
+        function switchTab(index) {
+            document.querySelectorAll('.tab').forEach((tab, i) => {
+                tab.classList.toggle('active', i === index);
+            });
+            document.querySelectorAll('.visualization-panel').forEach((panel, i) => {
+                panel.classList.toggle('active', i === index);
+            });
+            redrawCanvas(index);
+        }
+
+        // KNN Classification
+        let kValue = 3;
+        let currentClass = 'class1';
+
+        function updateKValue() {
+            kValue = parseInt(document.getElementById('k-value').value);
+            document.getElementById('k-display').textContent = kValue;
+        }
+
+        function addTrainingPoint(canvasIndex, className) {
+            currentClass = className;
+            const canvas = canvases[canvasIndex];
+            canvas.onclick = (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                states[canvasIndex].trainingPoints.push({x, y, class: className});
+                redrawCanvas(canvasIndex);
+            };
+        }
+
+        function classifyKNN() {
+            const state = states[0];
+            if (state.trainingPoints.length === 0) {
+                alert('אנא הוסף נקודות אימון תחילה');
+                return;
+            }
+            
+            const canvas = canvases[0];
+            canvas.onclick = (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                // Find k nearest neighbors
+                const distances = state.trainingPoints.map(point => ({
+                    point,
+                    distance: Math.sqrt(Math.pow(x - point.x, 2) + Math.pow(y - point.y, 2))
+                }));
+                
+                distances.sort((a, b) => a.distance - b.distance);
+                const kNearest = distances.slice(0, kValue);
+                
+                // Count classes
+                const classCounts = {};
+                kNearest.forEach(item => {
+                    classCounts[item.point.class] = (classCounts[item.point.class] || 0) + 1;
+                });
+                
+                // Find most common class
+                const predictedClass = Object.keys(classCounts).reduce((a, b) => 
+                    classCounts[a] > classCounts[b] ? a : b
+                );
+                
+                state.testPoints.push({x, y, class: predictedClass});
+                redrawCanvas(0);
+            };
+        }
+
+        // Linear Regression
+        function addDataPoint(canvasIndex) {
+            const canvas = canvases[canvasIndex];
+            canvas.onclick = (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                states[canvasIndex].dataPoints.push({x, y});
+                redrawCanvas(canvasIndex);
+            };
+        }
+
+        function fitLinearRegression() {
+            const state = states[1];
+            if (state.dataPoints.length < 2) {
+                alert('נדרשות לפחות 2 נקודות');
+                return;
+            }
+            
+            // Calculate linear regression using least squares
+            const n = state.dataPoints.length;
+            const sumX = state.dataPoints.reduce((sum, p) => sum + p.x, 0);
+            const sumY = state.dataPoints.reduce((sum, p) => sum + p.y, 0);
+            const sumXY = state.dataPoints.reduce((sum, p) => sum + p.x * p.y, 0);
+            const sumXX = state.dataPoints.reduce((sum, p) => sum + p.x * p.x, 0);
+            
+            const slope = (n * sumXY - sumX * sumY) / (n * sumXX - sumX * sumX);
+            const intercept = (sumY - slope * sumX) / n;
+            
+            state.regressionLine = {slope, intercept};
+            
+            // Calculate R-squared
+            const meanY = sumY / n;
+            const ssRes = state.dataPoints.reduce((sum, p) => {
+                const predicted = slope * p.x + intercept;
+                return sum + Math.pow(p.y - predicted, 2);
+            }, 0);
+            const ssTot = state.dataPoints.reduce((sum, p) => sum + Math.pow(p.y - meanY, 2), 0);
+            const rSquared = 1 - (ssRes / ssTot);
+            
+            document.getElementById('regression-stats').innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-label">שיפוע</div>
+                    <div class="stat-value">${slope.toFixed(3)}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">חיתוך</div>
+                    <div class="stat-value">${intercept.toFixed(2)}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">R²</div>
+                    <div class="stat-value">${rSquared.toFixed(3)}</div>
+                </div>
+            `;
+            
+            redrawCanvas(1);
+        }
+
+        function generateRandomData(canvasIndex) {
+            const state = states[canvasIndex];
+            const canvas = canvases[canvasIndex];
+            
+            if (canvasIndex === 1) {
+                // Linear regression: generate points around a line
+                for (let i = 0; i < 20; i++) {
+                    const x = Math.random() * canvas.width;
+                    const y = 50 + x * 0.6 + (Math.random() - 0.5) * 100;
+                    state.dataPoints.push({x, y});
+                }
+            } else if (canvasIndex === 2) {
+                // K-Means: generate clusters
+                const k = parseInt(document.getElementById('k-clusters').value);
+                for (let c = 0; c < k; c++) {
+                    const centerX = 100 + Math.random() * (canvas.width - 200);
+                    const centerY = 100 + Math.random() * (canvas.height - 200);
+                    for (let i = 0; i < 15; i++) {
+                        const angle = Math.random() * Math.PI * 2;
+                        const radius = Math.random() * 60;
+                        state.dataPoints.push({
+                            x: centerX + Math.cos(angle) * radius,
+                            y: centerY + Math.sin(angle) * radius,
+                            cluster: null
+                        });
+                    }
+                }
+            }
+            
+            redrawCanvas(canvasIndex);
+        }
+
+        // K-Means Clustering
+        let kClusters = 3;
+
+        function updateKClusters() {
+            kClusters = parseInt(document.getElementById('k-clusters').value);
+            document.getElementById('k-clusters-display').textContent = kClusters;
+        }
+
+        function runKMeans() {
+            const state = states[2];
+            if (state.dataPoints.length === 0) {
+                alert('אנא הוסף נקודות תחילה');
+                return;
+            }
+            
+            // Initialize centroids randomly
+            const canvas = canvases[2];
+            state.centroids = [];
+            for (let i = 0; i < kClusters; i++) {
+                state.centroids.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    color: `hsl(${i * 360 / kClusters}, 70%, 60%)`
+                });
+            }
+            
+            // K-Means iteration
+            let iterations = 0;
+            const maxIterations = 20;
+            
+            function iterate() {
+                // Assign points to nearest centroid
+                state.dataPoints.forEach(point => {
+                    let minDist = Infinity;
+                    let nearestCluster = 0;
+                    state.centroids.forEach((centroid, idx) => {
+                        const dist = Math.sqrt(
+                            Math.pow(point.x - centroid.x, 2) + 
+                            Math.pow(point.y - centroid.y, 2)
+                        );
+                        if (dist < minDist) {
+                            minDist = dist;
+                            nearestCluster = idx;
+                        }
+                    });
+                    point.cluster = nearestCluster;
+                });
+                
+                // Update centroids
+                let moved = false;
+                state.centroids.forEach((centroid, idx) => {
+                    const clusterPoints = state.dataPoints.filter(p => p.cluster === idx);
+                    if (clusterPoints.length > 0) {
+                        const newX = clusterPoints.reduce((sum, p) => sum + p.x, 0) / clusterPoints.length;
+                        const newY = clusterPoints.reduce((sum, p) => sum + p.y, 0) / clusterPoints.length;
+                        if (Math.abs(newX - centroid.x) > 1 || Math.abs(newY - centroid.y) > 1) {
+                            moved = true;
+                        }
+                        centroid.x = newX;
+                        centroid.y = newY;
+                    }
+                });
+                
+                redrawCanvas(2);
+                iterations++;
+                
+                if (moved && iterations < maxIterations) {
+                    setTimeout(iterate, 500);
+                }
+            }
+            
+            iterate();
+        }
+
+        // Neural Network
+        let learningRate = 0.5;
+
+        function updateLearningRate() {
+            learningRate = parseFloat(document.getElementById('learning-rate').value);
+            document.getElementById('lr-display').textContent = learningRate;
+        }
+
+        class SimpleNeuralNetwork {
+            constructor() {
+                // 2 inputs, 2 hidden, 1 output
+                this.weights1 = [
+                    [Math.random() * 2 - 1, Math.random() * 2 - 1],
+                    [Math.random() * 2 - 1, Math.random() * 2 - 1]
+                ];
+                this.weights2 = [Math.random() * 2 - 1, Math.random() * 2 - 1];
+                this.bias1 = [Math.random() * 2 - 1, Math.random() * 2 - 1];
+                this.bias2 = Math.random() * 2 - 1;
+            }
+
+            sigmoid(x) {
+                return 1 / (1 + Math.exp(-x));
+            }
+
+            forward(input) {
+                const hidden = [
+                    this.sigmoid(input[0] * this.weights1[0][0] + input[1] * this.weights1[0][1] + this.bias1[0]),
+                    this.sigmoid(input[0] * this.weights1[1][0] + input[1] * this.weights1[1][1] + this.bias1[1])
+                ];
+                const output = this.sigmoid(hidden[0] * this.weights2[0] + hidden[1] * this.weights2[1] + this.bias2);
+                return {hidden, output};
+            }
+
+            train(input, target, lr) {
+                const {hidden, output} = this.forward(input);
+                const error = target - output;
+                const deltaOutput = error * output * (1 - output);
+                
+                const deltaHidden = [
+                    deltaOutput * this.weights2[0] * hidden[0] * (1 - hidden[0]),
+                    deltaOutput * this.weights2[1] * hidden[1] * (1 - hidden[1])
+                ];
+                
+                // Update weights
+                this.weights2[0] += lr * deltaOutput * hidden[0];
+                this.weights2[1] += lr * deltaOutput * hidden[1];
+                this.bias2 += lr * deltaOutput;
+                
+                this.weights1[0][0] += lr * deltaHidden[0] * input[0];
+                this.weights1[0][1] += lr * deltaHidden[0] * input[1];
+                this.weights1[1][0] += lr * deltaHidden[1] * input[0];
+                this.weights1[1][1] += lr * deltaHidden[1] * input[1];
+                this.bias1[0] += lr * deltaHidden[0];
+                this.bias1[1] += lr * deltaHidden[1];
+                
+                return Math.abs(error);
+            }
+        }
+
+        function trainNeuralNetwork() {
+            const state = states[3];
+            if (!state.neuralNetwork) {
+                state.neuralNetwork = new SimpleNeuralNetwork();
+            }
+            
+            state.isTraining = true;
+            const canvas = canvases[3];
+            const ctx = ctxs[3];
+            
+            // XOR training data
+            const trainingData = [
+                {input: [0, 0], target: 0},
+                {input: [0, 1], target: 1},
+                {input: [1, 0], target: 1},
+                {input: [1, 1], target: 0}
+            ];
+            
+            let epoch = 0;
+            const maxEpochs = 1000;
+            
+            function trainEpoch() {
+                let totalError = 0;
+                trainingData.forEach(data => {
+                    const error = state.neuralNetwork.train(data.input, data.target, learningRate);
+                    totalError += error;
+                });
+                
+                epoch++;
+                const avgError = totalError / trainingData.length;
+                
+                // Update stats
+                document.getElementById('nn-stats').innerHTML = `
+                    <div class="stat-card">
+                        <div class="stat-label">אפוק</div>
+                        <div class="stat-value">${epoch}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">שגיאה ממוצעת</div>
+                        <div class="stat-value">${avgError.toFixed(4)}</div>
+                    </div>
+                `;
+                
+                redrawCanvas(3);
+                
+                if (avgError > 0.01 && epoch < maxEpochs) {
+                    setTimeout(trainEpoch, 50);
+                } else {
+                    state.isTraining = false;
+                }
+            }
+            
+            trainEpoch();
+        }
+
+        function resetNeuralNetwork() {
+            states[3].neuralNetwork = null;
+            states[3].isTraining = false;
+            redrawCanvas(3);
+        }
+
+        // Decision Tree
+        function buildDecisionTree() {
+            const state = states[4];
+            if (state.trainingPoints.length === 0) {
+                alert('אנא הוסף נקודות תחילה');
+                return;
+            }
+            
+            // Simple decision tree: split on x and y axes
+            const class1Points = state.trainingPoints.filter(p => p.class === 'class1');
+            const class2Points = state.trainingPoints.filter(p => p.class === 'class2');
+            
+            if (class1Points.length === 0 || class2Points.length === 0) {
+                alert('נדרשות נקודות משתי המחלקות');
+                return;
+            }
+            
+            // Find best split (simplified)
+            const allX = state.trainingPoints.map(p => p.x).sort((a, b) => a - b);
+            const allY = state.trainingPoints.map(p => p.y).sort((a, b) => a - b);
+            
+            const splitX = allX[Math.floor(allX.length / 2)];
+            const splitY = allY[Math.floor(allY.length / 2)];
+            
+            state.decisionTree = {splitX, splitY};
+            redrawCanvas(4);
+        }
+
+        // Drawing functions
+        function redrawCanvas(index) {
+            const ctx = ctxs[index];
+            const canvas = canvases[index];
+            const state = states[index];
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            if (index === 0) {
+                // KNN
+                state.trainingPoints.forEach(point => {
+                    const color = point.class === 'class1' ? '#ff6b6b' : 
+                                 point.class === 'class2' ? '#4ecdc4' : '#ffe66d';
+                    ctx.fillStyle = color;
+                    ctx.beginPath();
+                    ctx.arc(point.x, point.y, 8, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#333';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                });
+                
+                state.testPoints.forEach(point => {
+                    const color = point.class === 'class1' ? '#ff6b6b' : 
+                                 point.class === 'class2' ? '#4ecdc4' : '#ffe66d';
+                    ctx.fillStyle = color;
+                    ctx.globalAlpha = 0.6;
+                    ctx.beginPath();
+                    ctx.arc(point.x, point.y, 10, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.globalAlpha = 1;
+                    ctx.strokeStyle = '#333';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                });
+            } else if (index === 1) {
+                // Linear Regression
+                state.dataPoints.forEach(point => {
+                    ctx.fillStyle = '#667eea';
+                    ctx.beginPath();
+                    ctx.arc(point.x, point.y, 6, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+                
+                if (state.regressionLine) {
+                    const {slope, intercept} = state.regressionLine;
+                    ctx.strokeStyle = '#ff6b6b';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(0, intercept);
+                    ctx.lineTo(canvas.width, slope * canvas.width + intercept);
+                    ctx.stroke();
+                }
+            } else if (index === 2) {
+                // K-Means
+                state.dataPoints.forEach(point => {
+                    const color = point.cluster !== null && state.centroids[point.cluster] ? 
+                                 state.centroids[point.cluster].color : '#95a5a6';
+                    ctx.fillStyle = color;
+                    ctx.beginPath();
+                    ctx.arc(point.x, point.y, 6, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+                
+                state.centroids.forEach(centroid => {
+                    ctx.fillStyle = centroid.color;
+                    ctx.beginPath();
+                    ctx.arc(centroid.x, centroid.y, 12, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#333';
+                    ctx.lineWidth = 3;
+                    ctx.stroke();
+                });
+            } else if (index === 3) {
+                // Neural Network visualization
+                const nn = state.neuralNetwork;
+                if (nn) {
+                    // Draw network structure
+                    const startX = 100;
+                    const startY = canvas.height / 2;
+                    const layerSpacing = 200;
+                    const nodeSpacing = 80;
+                    
+                    // Input layer
+                    for (let i = 0; i < 2; i++) {
+                        const y = startY - 40 + i * nodeSpacing;
+                        ctx.fillStyle = '#4ecdc4';
+                        ctx.beginPath();
+                        ctx.arc(startX, y, 20, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.strokeStyle = '#333';
+                        ctx.lineWidth = 2;
+                        ctx.stroke();
+                    }
+                    
+                    // Hidden layer
+                    for (let i = 0; i < 2; i++) {
+                        const y = startY - 40 + i * nodeSpacing;
+                        const x = startX + layerSpacing;
+                        ctx.fillStyle = '#ffe66d';
+                        ctx.beginPath();
+                        ctx.arc(x, y, 20, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.strokeStyle = '#333';
+                        ctx.lineWidth = 2;
+                        ctx.stroke();
+                    }
+                    
+                    // Output layer
+                    ctx.fillStyle = '#ff6b6b';
+                    ctx.beginPath();
+                    ctx.arc(startX + layerSpacing * 2, startY, 20, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#333';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                    
+                    // Draw connections
+                    ctx.strokeStyle = '#999';
+                    ctx.lineWidth = 1;
+                    for (let i = 0; i < 2; i++) {
+                        const y1 = startY - 40 + i * nodeSpacing;
+                        for (let j = 0; j < 2; j++) {
+                            const y2 = startY - 40 + j * nodeSpacing;
+                            ctx.beginPath();
+                            ctx.moveTo(startX + 20, y1);
+                            ctx.lineTo(startX + layerSpacing - 20, y2);
+                            ctx.stroke();
+                        }
+                        ctx.beginPath();
+                        ctx.moveTo(startX + layerSpacing + 20, startY - 40 + i * nodeSpacing);
+                        ctx.lineTo(startX + layerSpacing * 2 - 20, startY);
+                        ctx.stroke();
+                    }
+                    
+                    // Draw XOR truth table
+                    const tableX = 500;
+                    const tableY = 50;
+                    ctx.fillStyle = '#333';
+                    ctx.font = 'bold 16px Arial';
+                    ctx.fillText('טבלת XOR:', tableX, tableY);
+                    
+                    const trainingData = [
+                        {input: [0, 0], target: 0},
+                        {input: [0, 1], target: 1},
+                        {input: [1, 0], target: 1},
+                        {input: [1, 1], target: 0}
+                    ];
+                    
+                    trainingData.forEach((data, idx) => {
+                        const y = tableY + 30 + idx * 30;
+                        const result = nn.forward(data.input).output;
+                        const predicted = result > 0.5 ? 1 : 0;
+                        const correct = predicted === data.target ? '✓' : '✗';
+                        ctx.fillStyle = predicted === data.target ? '#28a745' : '#dc3545';
+                        ctx.font = '14px Arial';
+                        ctx.fillText(
+                            `[${data.input[0]}, ${data.input[1]}] → ${data.target} | ${result.toFixed(3)} ${correct}`,
+                            tableX, y
+                        );
+                    });
+                } else {
+                    ctx.fillStyle = '#333';
+                    ctx.font = '20px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('לחץ "התחל אימון" כדי להתחיל', canvas.width / 2, canvas.height / 2);
+                    ctx.textAlign = 'left';
+                }
+            } else if (index === 4) {
+                // Decision Tree
+                state.trainingPoints.forEach(point => {
+                    const color = point.class === 'class1' ? '#ff6b6b' : '#4ecdc4';
+                    ctx.fillStyle = color;
+                    ctx.beginPath();
+                    ctx.arc(point.x, point.y, 8, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#333';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                });
+                
+                if (state.decisionTree) {
+                    const {splitX, splitY} = state.decisionTree;
+                    ctx.strokeStyle = '#667eea';
+                    ctx.lineWidth = 2;
+                    ctx.setLineDash([5, 5]);
+                    ctx.beginPath();
+                    ctx.moveTo(splitX, 0);
+                    ctx.lineTo(splitX, canvas.height);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(0, splitY);
+                    ctx.lineTo(canvas.width, splitY);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    
+                    // Color regions
+                    ctx.globalAlpha = 0.2;
+                    const class1Left = state.trainingPoints.filter(p => p.class === 'class1' && p.x < splitX).length;
+                    const class1Right = state.trainingPoints.filter(p => p.class === 'class1' && p.x >= splitX).length;
+                    const class2Left = state.trainingPoints.filter(p => p.class === 'class2' && p.x < splitX).length;
+                    const class2Right = state.trainingPoints.filter(p => p.class === 'class2' && p.x >= splitX).length;
+                    
+                    // Top-left
+                    const topLeftClass = class1Left > class2Left ? '#ff6b6b' : '#4ecdc4';
+                    ctx.fillStyle = topLeftClass;
+                    ctx.fillRect(0, 0, splitX, splitY);
+                    
+                    // Top-right
+                    const topRightClass = class1Right > class2Right ? '#ff6b6b' : '#4ecdc4';
+                    ctx.fillStyle = topRightClass;
+                    ctx.fillRect(splitX, 0, canvas.width, splitY);
+                    
+                    // Bottom-left
+                    const bottomLeftClass = class1Left > class2Left ? '#ff6b6b' : '#4ecdc4';
+                    ctx.fillStyle = bottomLeftClass;
+                    ctx.fillRect(0, splitY, splitX, canvas.height);
+                    
+                    // Bottom-right
+                    const bottomRightClass = class1Right > class2Right ? '#ff6b6b' : '#4ecdc4';
+                    ctx.fillStyle = bottomRightClass;
+                    ctx.fillRect(splitX, splitY, canvas.width, canvas.height);
+                    
+                    ctx.globalAlpha = 1;
+                }
+            }
+        }
+
+        function clearCanvas(index) {
+            states[index] = {
+                trainingPoints: [],
+                testPoints: [],
+                dataPoints: [],
+                clusters: [],
+                centroids: [],
+                regressionLine: null,
+                decisionTree: null,
+                neuralNetwork: null,
+                isTraining: false
+            };
+            canvases[index].onclick = null;
+            redrawCanvas(index);
+        }
+
+        // Initialize
+        for (let i = 0; i < 5; i++) {
+            redrawCanvas(i);
+        }
+    </script>
+</body>
+</html>
